@@ -1,0 +1,41 @@
+# What to read in this Lean 4 library
+
+This folder formalizes the mathematical results of *Mirror-Symmetric Red–Blue Colorings First Force Three Equally Spaced Reds or 29 Equally Spaced Blues at Length 811* (version 1) in Lean 4 (`v4.35.0`).
+
+The comments above the compared theorems name all hypotheses. All other comments of the library, also those at the head of a file, are short descriptions. They do not always repeat each hypothesis. What is proved is the Lean statement below the comment.
+
+## File guide
+
+- `RegistryChallenge.lean` — Single self-contained statement file importing only Mathlib, with all definitions and the 12 compared theorems left open (`sorry`) for independent verification with `lake comparator`.
+- `RegistrySolution.lean` — Publicly re-exports `PalindromicVDW` (zero new declarations) as the comparator solution target.
+- `PalindromicVDW/Defs.lean` — All definitions used by the compared statements: `Color`, `Coloring`, `IsPalindromic`, `HasRedAP3`, `HasBlueAP29`, `IsAdmissible`, `HasAdmissible`, `IsFirstThreshold`, `trimColoring`, Table 1 left-half red lists and colorings (`witness809`, `witness820`, `witness810`), `redCount`, propositional CNF types (`Lit`, `Clause`, `CNF`, `symClauses`, `redAP3Clauses`, `blueAP29Clause`, `blueAP29Clauses`, `phiCNF`, `centerLit811`), `CubeTree`, `cubesMeasure`, `UnitPropConflict`, `IsRupClause`, `ValidRupRefutation`, and `table3Rows811`.
+- `PalindromicVDW/Parity.lean` — Proves Lemma 2.1 (parity-preserving end deletion, parity descent, and contrapositive).
+- `PalindromicVDW/Witnesses.lean` — Proves Proposition 2.2 and Table 1 directly in Lean's kernel (using no trusted compiler reduction): the published length-809 and length-820 colorings (Ahmed, Kullmann, and Snevily, 2014, Table A.15) are verified admissible via a soundness-proved binary search tree check for red 3-APs and a residue-class gap checker `coversGaps29` for blue 29-APs; `witness810` is proved equal to fivefold end deletion of `witness820`; red counts (`70`, `76`, `76`) and the blue center position `405` of `witness809` are proved symbolically/in kernel; parity descent then covers all odd `1 ≤ n ≤ 809`, all even `2 ≤ n ≤ 820`, and all `1 ≤ n ≤ 810`.
+- `PalindromicVDW/CNF.lean` — Proves Proposition 3.1 (the exact bijection `phiCNFEquiv` between satisfying assignments of `phiCNF n` and admissible palindromic `(3, 29)` colorings for every `n : ℕ`, exact clause widths `2`, `3`, `29`, and exact clause counts `810 + 164,025 + 11,340 = 176,175` for `n = 811`) and Proposition 3.2 (unsatisfiability of `Φ_{811} ∧ X_{406}` and forced blue center `406`).
+- `PalindromicVDW/CubeAndConquer.lean` — Proves the Section 4.1 Cube-and-Conquer binary decision tree partition theorem (exact rational path-length weight sum `∑ 2^{-|L|} = 1`, unique satisfied terminal leaf cube for every truth assignment, and UNSAT transfer), abstract pure-RUP refutation soundness (`ValidRupRefutation φ π → ¬ CNF.Satisfiable φ`, formalizing the pure-RUP inference principle rather than binary LRAT serialization or `LRAT-Trim` execution), a valid RUP refutation witness for `(phiCNF 811).withCube [centerLit811]` establishing non-vacuity of `ValidRupRefutation`, and arithmetic consistency identities for the printed Section 4.1(a) and Table 3 totals (`940,573` terminal leaves, `62,641` refinements, `1,002,190` child cubes, `1,003,214` ledger records, `10 + 11 * 4 = 54` for the reported upper bound on assumed literals).
+- `PalindromicVDW/Paper.lean` — Assembles all 12 compared theorems in `PalindromicVDW.Paper`, including Theorem 1.2 and Corollary 4.1 (in both direct UNSAT and Cube-and-Conquer + RUP forms).
+- `PrintAxioms.lean` — Prints `#check` and `#print axioms` for all 12 compared theorems.
+
+## Indexing convention and mathematical notes
+
+- **0-based vs. 1-based indexing:** A coloring of `{1, ..., n}` is represented as `w : Fin n → Color`, where 0-based index `i : Fin n` encodes 1-based position `i.val + 1`. Reflection `k ↦ n + 1 - k` pairs `i, j : Fin n` with `i.val + j.val + 1 = n`. Center position `405` of length `809` is `(404 : Fin 809)`, and center position `406` of length `811` is `(405 : Fin 811)`. The Table 1 lists `leftReds809`, `leftReds820`, and `leftReds810` store the exact 1-based indices printed in Table 1.
+- **Alternative proof route for `witness809` and `witness820`:** Instead of iterating over all `O(n²)` arithmetic progressions, `Witnesses.lean` checks red 3-APs over the 70/76 red indices via a BST lookup (`noRedAP3Check`) and checks blue 29-APs by verifying along each step `1 ≤ d ≤ 28` (for `n = 809`) or `1 ≤ d ≤ 29` (for `n = 820`) and each residue class `0 ≤ r < d` that consecutive red quotients leave no gap of 29 blue positions (`coversGaps29`). Both checkers have elementary soundness proofs in `Witnesses.lean`.
+- **Generality of `proposition_3_1_bijection` and `CubeTree`:** Proposition 3.1's bijection is proved for all `n : ℕ` (in particular `n = 811`). `cube_tree_partition_sound` quantifies over arbitrary finite binary decision trees `CubeTree n` without requiring fresh-variable distinctness along a branch (so `cubesMeasure` sums path-length weights `2^{-|L|}` and equals truth-assignment cover measure when branch variables along each path are distinct; the paper's additional fresh-variable and consistency invariants of the external partition are checked outside Lean).
+- **Abstract pure-RUP model vs. binary LRAT checker:** `ValidRupRefutation` formalizes the abstract pure-RUP inference principle and proves its semantic soundness; binary LRAT file serialization, clause IDs, hints, and `LRAT-Trim` acceptance behavior are outside Lean.
+- **Open second threshold (Definition 1.1):** Definition 1.1 is formalized to the extent needed for the first threshold `p = 810` and largest admissible odd length `809`; the open second threshold `q` (conjectured `821`, corresponding to even lengths `n ≥ 822`) is not defined in Lean.
+
+## External computer check (not replayed in Lean)
+
+Corollary 4.1 (`corollary_4_1` and `corollary_4_1_of_cube_rup`) takes as an explicit typed theorem hypothesis the unsatisfiability of `phiCNF 811` (or a complete binary decision tree partition `T811` whose terminal leaf formulas each have a valid RUP refutation). This finite exclusion was established outside Lean using unmodified public SAT and proof-checking tools (`March`, `CaDiCaL 2.1.3`, and `LRAT-Trim`):
+
+- **`mirror-811.cnf`** (`p cnf 811 176175`, `4,068,854` bytes, SHA-256 `3556ac2f985e8f48c4e06d71ceedcb6299a07cd1828ec4e55fc47ca824ddef0a`): depth-10 partition `m10_811.icnf` (`1,024` root cubes, SHA-256 `ffa96d26f2a2bd06febcf9d4bdd6bea517503bd5322366bfaa5db36347de4168`), `62,641` multi-step refinements, `940,573` terminal leaves (`1,003,214`-line verification ledger SHA-256 `a8b9f2242e3105e19fc55836429ff8010ff2df0b2e95a90d93df6eb2f773b5ac`), `11.331 TiB` (`11,603.28 GiB`, `12,458,929,401,463` bytes) of binary LRAT proofs checked twice with `LRAT-Trim --forward --rup`, zero failures (`2,736` compressed proof samples retained and re-verified).
+
+Replaying `11.331 TiB` of binary LRAT certificates inside Lean's kernel is impractical, so this single exclusion remains an explicit hypothesis of Corollary 4.1 while the reduction (Theorem 1.2), all explicit witnesses (Proposition 2.2), the CNF encoding bijection and counts (Proposition 3.1), the forced blue center (Proposition 3.2), and the Cube-and-Conquer + RUP soundness theory (Section 4.1) are proved unconditionally from Lean's three standard axioms.
+
+## Verification
+
+- **Lean 4 (`v4.35.0`):** `./scripts/check.sh` verifies frozen statement hashes, scans all Lean files for forbidden constructs, rebuilds the library, and checks every mapped declaration's kernel axioms against Lean's three standard axioms.
+- **`lake comparator` (standard and `--paranoid`):** independently compares `RegistryChallenge` against `RegistrySolution` under `comparator.json`, verifying exact definitional and statement agreement and confirming only the three permitted axioms are used.
+- **`nanoda`:** independent proof checker run alongside `lake comparator` and on the exported declarations.
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see LICENSE.
