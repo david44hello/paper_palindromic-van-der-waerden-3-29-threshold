@@ -1,7 +1,7 @@
 <!-- LIVE-LINKS-START -->
 **Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
 
-All main theorems of the paper are proved using a named external computer check for Corollary 4.1 (listed below; zero custom Lean axioms).
+**Covers version 2 only** (`p = 810`, proved using a named external computer check for Corollary 4.1; zero custom Lean axioms). The version 3 exclusion at length `822`, the second threshold `q = 821`, and the span `11` are not formalized in Lean.
 
 | Check | What it tells the reader | Result |
 |---|---|---|
@@ -16,7 +16,7 @@ Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_palindro
 
 Theorem numbers as in version 1 of the paper.
 
-In Lean 4 (`v4.35.0`), 10 of the 12 compared theorems — Lemma 2.1, Proposition 2.2 (with Table 1), Theorem 1.2, Proposition 3.1 (with Table 2), Proposition 3.2, and the Section 4.1 Cube-and-Conquer, RUP soundness, leaf-count, and non-vacuity statements — are proved unconditionally with no external hypotheses and no axiom added. The two forms of Corollary 4.1 deduce that length `811` fails, the largest admissible odd length is `809`, and the first palindromic van der Waerden threshold for `(3, 29)` is `p = 810` given one external computer-checked unsatisfiability input (the `LRAT-Trim` refutation of `mirror-811.cnf`, which is not formalized in Lean and is passed as a theorem input rather than an axiom). The second palindromic threshold (conjectured `821`, corresponding to even lengths `n ≥ 822`) remains open in the paper.
+In Lean 4 (`v4.35.0`), 10 of the 12 compared theorems — Lemma 2.1, Proposition 2.2 (with Table 1), Theorem 1.2, Proposition 3.1 (with Table 2), Proposition 3.2, and the Section 4.1 Cube-and-Conquer, RUP soundness, leaf-count, and non-vacuity statements — are proved unconditionally with no external hypotheses and no axiom added. The two forms of Corollary 4.1 deduce that length `811` fails, the largest admissible odd length is `809`, and the first palindromic van der Waerden threshold for `(3, 29)` is `p = 810` given one external computer-checked unsatisfiability input (the `LRAT-Trim` refutation of `mirror-811.cnf`, which is not formalized in Lean and is passed as a theorem input rather than an axiom). The second palindromic threshold (`q = 821`, corresponding to even lengths `n ≥ 822`, established in version 3 of the paper) is not formalized in Lean; this Lean companion covers version 2 (`p = 810`) only.
 
 **Proved unconditionally (10 compared theorems, no external hypotheses):**
 
