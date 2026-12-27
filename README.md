@@ -1,27 +1,36 @@
-# Mirror-Symmetric Red–Blue Colorings First Force Three Equally Spaced Reds or 29 Equally Spaced Blues at Length 811
+# The Palindromic van der Waerden Thresholds for (3, 29) Are (810, 821)
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v2` (2026-12-25)  
+**Version:** `v3` (2026-12-27)  
 **Permanent record:** https://mathpreprints.org/ZSHRH.NTVLK  
-**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25638819  
-**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25605647
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25678734  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25605647  
+**Hexagon Math:** https://hexagonmath.org/2612.07922
 
 ## Abstract
 
-A palindromic red-blue coloring of {1,...,n} is admissible for (3, 29) if it reads identically from both ends and contains neither a monochromatic red 3-term arithmetic progression nor a monochromatic blue 29-term arithmetic progression. Following Ahmed, Kullmann, and Snevily (2014), the first palindromic van der Waerden threshold p is the largest integer such that every positive length up to p admits an admissible coloring; they conjectured the threshold pair (810, 821). Using parity-preserving end deletion together with two published admissible witnesses of lengths 809 and 820 (trimming five positions from each end of the length-820 word yields an admissible word of length 810), we confirm that every length through 810 is admissible and reduce both the first threshold p = 810 and the largest admissible odd length 809 to the single exclusion of length 811. We specify the canonical 811-variable, 176,175-clause DIMACS CNF formula encoding admissible length-811 colorings directly from the mathematical definition, and report complete LRAT verification of its unsatisfiability over an exhaustive binary decision partition into 940,573 pairwise disjoint terminal leaves beneath 1,024 depth-10 cubes (62,641 multi-step March refinement events expanding to 939,549 elementary binary branch decisions beneath the roots, exact rational cover measure 1, every leaf refuted in binary LRAT format using unmodified CaDiCaL 2.1.3 and checked twice with two separately compiled binaries of LRAT-Trim). This confirms the first number of the pair (810, 821) that Ahmed, Kullmann, and Snevily conjectured in 2014, proving that the largest admissible odd length is 809 and p = 810. Because the full stream of binary LRAT certificates totals 11.33 TiB (11,603.28 GiB), the complete leaf proofs were verified in flight and not retained on disk; cryptographic digests for all 940,573 leaves and 2,736 compressed proof samples (34.06 GiB uncompressed, all re-verified on disk with both LRAT-Trim binaries) are preserved. The second palindromic threshold (conjectured to be 821, corresponding to even lengths n >= 822) remains open.
+We confirm the pair (810, 821) conjectured by Ahmed, Kullmann, and Snevily for palindromic red–blue colorings avoiding three equally spaced red positions and 29 equally spaced blue positions. Such a coloring exists exactly at the positive odd lengths through 809 and the positive even lengths through 820. The earlier version established the odd cutoff. Here we complete the even case by excluding length 822. We give the two published lower witnesses and specify Boolean formulas for lengths 811 and 822. For each formula we report a partition of the assignment space and checks of every terminal refutation by two builds of the same proof checker. The reduction takes the two computational exclusions as external premises. This paper gives the inputs for independent recomputation. The partitions, verification records and proof streams are not distributed.
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/main/lean (checked with `lake comparator` using `nanoda` 0.4.32). Of the 12 compared statements, 10 — Lemma 2.1, Proposition 2.2 (with Table 1), Theorem 1.2, Proposition 3.1 (with Table 2), Proposition 3.2, and the Section 4.1 Cube-and-Conquer, pure-RUP soundness, leaf-count, and non-vacuity statements — are proved unconditionally using only Lean's three standard axioms, and the 2 forms of Corollary 4.1 deduce that length 811 fails, the largest admissible odd length is 809, and the first palindromic van der Waerden threshold for (3, 29) is p = 810 given one external computer-checked unsatisfiability input (the `LRAT-Trim` refutation of `mirror-811.cnf`, passed as a theorem input rather than an axiom). The external SAT/LRAT refutation run (Section 4) and the canonical ASCII DIMACS file SHA-256 digest and byte length (Section 3) are not formalized in Lean.
+Lean 4 source: https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/main/lean (checked with `lake comparator` and nanoda 0.4.32).
 
-Theorem numbers as in version 2 of the paper.
+**The Lean proof covers version 2 only.** It establishes the first threshold `p = 810` given the external computer check at length `811`. The new exclusion at length `822`, the second threshold `q = 821` and the span `11` are not formalized in Lean.
+
+Theorem numbers as in version 3 of the paper. The Lean files retain the earlier statements of Theorem 1.2 and Corollary 4.1.
+
+Of the 12 compared statements, 10 are proved unconditionally using only Lean’s three standard axioms. These cover end deletion (Lemma 2.1), the witnesses and lower bounds (Proposition 2.2 and Table 1), the reduction to excluding length `811` (Theorem 1.2), the general encoding and the clause counts for `811` (Proposition 3.1), and the forced blue center at length `811` (Proposition 3.2). They also cover the soundness of binary partitions and reverse unit propagation (RUP), arithmetic checks on the length-`811` totals, and an explicit RUP refutation with the center fixed red.
+
+The two forms of Corollary 4.1 take the external computer check of `mirror-811.cnf` as a theorem input, either as unsatisfiability of the formula or as a complete binary partition with valid RUP refutations at every leaf. Both deduce that length `811` fails, the largest admissible odd length is `809`, and `p = 810`. No custom axioms are added.
+
+The encoding bijection and clause widths hold in Lean for every length, including `822`. The numerical clause counts are proved only for `811` (Table 2 in version 2, the unnumbered table in Proposition 3.1 in version 3). Lean does not verify the length-`822` partition or its totals in Table 2 of version 3. The SAT runs and LRAT-Trim checks for both lengths in Section 4, and the DIMACS file byte lengths and SHA-256 digests in Section 3, are not formalized in Lean.
 
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_palindromic-van-der-waerden-3-29-threshold/
 
 ## Contents
 
-- `paper/palindromic_vdw_3_29_threshold_v2.pdf`: the paper (v2, 8 pages).
-- `paper/palindromic_vdw_3_29_threshold_v2.tex`: its LaTeX source.
+- `paper/palindromic_vdw_3_29_threshold_v3.pdf`: the paper (v3, 5 pages).
+- `paper/palindromic_vdw_3_29_threshold_v3.tex`: its LaTeX source.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 

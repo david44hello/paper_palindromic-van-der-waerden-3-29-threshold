@@ -1,0 +1,290 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\usepackage{xurl}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Palindromic van der Waerden Thresholds for (3, 29) Are (810, 821)},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\title[Palindromic van der Waerden Thresholds for (3, 29)]{The Palindromic van der Waerden Thresholds for (3, 29) Are (810, 821)}
+\author{Dave Goel}
+\subjclass[2020]{Primary 05D10; Secondary 11B25, 68T20}
+\keywords{palindromic van der Waerden numbers, arithmetic progressions, SAT encoding, LRAT proof checking}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25605648}{December 24, 2026, 15:40 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/ZSHRH.NTVLK}{mathpreprints.org/ZSHRH.NTVLK}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We confirm the pair $(810,821)$ conjectured by Ahmed, Kullmann, and Snevily for palindromic red--blue colorings avoiding three equally spaced red positions and $29$ equally spaced blue positions. Such a coloring exists exactly at the positive odd lengths through $809$ and the positive even lengths through $820$. The earlier version established the odd cutoff. Here we complete the even case by excluding length $822$. We give the two published lower witnesses and specify Boolean formulas for lengths $811$ and $822$. For each formula we report a partition of the assignment space and checks of every terminal refutation by two builds of the same proof checker. The reduction takes the two computational exclusions as external premises. This paper gives the inputs for independent recomputation. The partitions, verification records and proof streams are not distributed.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/ZSHRH.NTVLK}{mathpreprints.org/ZSHRH.NTVLK} and \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-24, 15:40 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25605648}{doi:10.5281/zenodo.25605648} (latest \href{https://doi.org/10.5281/zenodo.25605647}{25605647}) \textperiodcentered{} \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/v1}{GitHub v1}
+\item \textbf{2026-12-25, 19:30 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25638819}{doi:10.5281/zenodo.25638819} (latest \href{https://doi.org/10.5281/zenodo.25605647}{25605647}) \textperiodcentered{} \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/v2}{GitHub v2}
+\item \textbf{2026-12-27, 07:30 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25678734}{doi:10.5281/zenodo.25678734} \textperiodcentered{} \href{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\scriptsize\raggedright\urlstyle{same}\mathchardef\UrlBigBreakPenalty=10000 Lean~4 source: \url{https://github.com/david44hello/paper_palindromic-van-der-waerden-3-29-threshold/tree/main/lean}}
+\setcounter{footnote}{2}
+
+
+\section{The two thresholds}
+
+At length $811$ every mirror-symmetric coloring forces one of the two prescribed progressions. Yet at length $820$ there is a coloring avoiding both. The explanation lies in parity. Removing a position at each end preserves the symmetry and changes the length by two.
+
+\begin{itemize}[leftmargin=1.5em]
+\item The new exclusion at $822$ makes $820$ the largest admissible even length. Together with the odd cutoff it settles the pair and span in the $(3,29)$ row of Table~7 of Ahmed, Kullmann, and Snevily~\cite{AKS2014}.
+\item We include the earlier exclusion at $811$, which makes $809$ the largest admissible odd length. The five lengths $812,814,816,818,820$ are precisely the admissible lengths above $810$.
+\end{itemize}
+
+\begin{definition}[Admissibility and thresholds {\cite[Definition~5.3]{AKS2014}}]
+For a positive integer $n$, write $[n]=\{1,\ldots,n\}$. A coloring $w\in\{R,B\}^n$ is \emph{admissible} if $w_i=w_{n+1-i}$ for all $i\in[n]$, and if it avoids both a red arithmetic progression of length $3$ and a blue arithmetic progression of length $29$. A progression of length $k$ has positions $a+jd$ for $0\le j<k$, where $a,d$ are positive integers and $a+(k-1)d\le n$. Call $n$ admissible when such a coloring exists.
+
+Let $p$ be the largest nonnegative integer such that all positive lengths through $p$ are admissible. Let $q$ be the least positive integer such that every length from $q$ onward is inadmissible. The palindromic van der Waerden number $\operatorname{pdw}(2;3,29)$ is the pair $(p,q)$. Its span is $q-p$.
+\end{definition}
+
+The next result specializes the certification criterion of Ahmed, Kullmann, and Snevily~\cite[Theorem~5.1]{AKS2014} to the candidate pair $(810,821)$, using their lower witnesses. We give the direct parity argument for completeness.
+
+\begin{theorem}[Reduction to two finite exclusions]\label{thm:main-reduction}
+If neither $811$ nor $822$ is admissible, then for every positive integer $n$,
+\[
+ n\ \text{is admissible}\quad\Longleftrightarrow\quad
+ \begin{cases}
+ n\le809 & \text{if } n \text{ is odd},\\
+ n\le820 & \text{if } n \text{ is even}.
+ \end{cases}
+\]
+In particular, $(p,q)=(810,821)$ and the span is $11$.
+\end{theorem}
+
+The reduction and its lower bounds are proved in Section~\ref{sec:witnesses}. Section~\ref{sec:cnf} specifies the two formulas. Section~\ref{sec:verification} reports the computations supplying the hypotheses and states exactly what readers can check from this paper alone. We make no claim about the exact unrestricted van der Waerden number.
+
+\section{Lower bounds and the parity argument}\label{sec:witnesses}
+
+\begin{lemma}[End deletion {\cite[Lemma~5.1]{AKS2014}}]\label{lem:parity}
+If $n\ge3$ is admissible, then $n-2$ is admissible. Thus admissibility passes to all smaller positive lengths of the same parity, and inadmissibility passes to all larger lengths of that parity.
+\end{lemma}
+\begin{proof}
+Set $w'_j=w_{j+1}$ for $1\le j\le n-2$. Then $w'_{n-1-j}=w_{n-j}=w_{j+1}=w'_j$. Translation by one carries any forbidden progression in $w'$ to one in $w$. Iterate and take the contrapositive.
+\end{proof}
+
+\begin{proposition}\label{prop:witnesses}
+There are admissible colorings of lengths $809$ and $820$, hence also of length $810$ and of every positive length through $810$.
+\end{proposition}
+\begin{proof}
+Table~\ref{tab:witnesses} gives the two witnesses from \cite[Table~A.15]{AKS2014} and a third obtained by deleting five positions at each end of the second. If $L$ is a displayed list, the full red set is $S=L\cup\{n+1-i:i\in L\}$. Its complement is blue. The middle position $405$ of the odd word is blue.
+
+\begin{table}[htbp]
+\centering
+\caption{Left-half red positions. The last row subtracts five from every index in the second row. Reflection supplies the other half.}\label{tab:witnesses}
+\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+\toprule
+Length $n$ & Left-half red positions $i$ (total red count) \\
+\midrule
+$809$ &
+  $23, 44, 73, 87, 91, 98, 103, 120, 143, 160, 172, 185,$ \\
+  & $186, 189, 197, 203, 214, 226, 230, 236, 259, 261, 265, 290,$ \\
+  & $302, 306, 313, 323, 335, 348, 360, 363, 388, 389, 393$ \quad ($70$ red) \\
+\addlinespace[4pt]
+$820$ &
+  $14, 16, 17, 34, 50, 65, 67, 72, 75, 103, 108, 109, 124,$ \\
+  & $137, 154, 161, 169, 180, 188, 195, 212, 225, 246, 256, 261, 283,$ \\
+  & $299, 307, 314, 328, 335, 336, 348, 369, 391, 393, 399, 406$ \quad ($76$ red) \\
+\addlinespace[4pt]
+$810$ &
+  $9, 11, 12, 29, 45, 60, 62, 67, 70, 98, 103, 104, 119,$ \\
+ &
+  $132, 149, 156, 164, 175, 183, 190, 207, 220, 241, 251, 256, 278,$ \\
+  & $294, 302, 309, 323, 330, 331, 343, 364, 386, 388, 394, 401$ \quad ($76$ red) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For clarity, the following exhaustive test uses only the sets in the table. Run it for each row. Each return of failure would exhibit a forbidden progression.
+\begin{quote}\small
+For $k=3,29$, for $d=1,\ldots,\lfloor(n-1)/(k-1)\rfloor$, and for $a=1,\ldots,n-(k-1)d$, form $P=\{a+jd:0\le j<k\}$. Fail if $k=3$ and $P\subseteq S$, or if $k=29$ and $P\cap S=\varnothing$.
+\end{quote}
+The numbers of tests for $(k=3,k=29)$ are $(163216,11284)$ at $809$, $(167690,11600)$ at $820$ and $(163620,11312)$ at $810$. None fails. Lemma~\ref{lem:parity} now gives the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-reduction}]
+Apply Lemma~\ref{lem:parity} downward from $809$ and $820$ and upward from the excluded lengths $811$ and $822$. In each parity the excluded length is two more than the length of the witness. Since $811$ is the first failure, $p=810$. Since $820$ is admissible, $q>820$. Every odd length from $821$ on fails by the exclusion at $811$, and every even length from $822$ on fails by the other exclusion. Thus $q=821$.
+\end{proof}
+
+\section{The Boolean formulas}\label{sec:cnf}
+
+Ahmed, Kullmann, and Snevily~\cite[Section~1.1 and Lemma~5.3]{AKS2014} give the progression clauses and a palindromic encoding that identifies reflected positions. We keep a variable for each position and impose reflection by explicit clauses.
+
+For $n\in\{811,822\}$ let the Boolean variable $X_i$ mean that position $i$ is red. Form the conjunction $\Phi_n$ of the following clauses in the order displayed.
+\begin{enumerate}[leftmargin=1.6em]
+\item For each $1\le i\le \lfloor n/2\rfloor$ put $j=n+1-i$ and include both
+\[
+ (\neg X_i\lor X_j),\qquad(X_i\lor\neg X_j).
+\]
+\item For every positive $a,d$ with $a+2d\le n$, include
+\[
+ \neg X_a\lor\neg X_{a+d}\lor\neg X_{a+2d}.
+\]
+\item For every positive $a,d$ with $a+28d\le n$, include
+\[
+ X_a\lor X_{a+d}\lor\cdots\lor X_{a+28d}.
+\]
+\end{enumerate}
+
+\begin{proposition}[Encoding and counts]\label{prop:cnf}
+The satisfying assignments of $\Phi_n$ are in bijection with the admissible colorings of $[n]$. The clause counts are as follows.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Reflection & Red triples & Blue progressions & Total\\
+\midrule
+811 & 810 & 164,025 & 11,340 & 176,175\\
+822 & 822 & 168,510 & 11,658 & 180,990\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+\begin{proof}
+The two clauses for a reflected pair require equality. For each progression the corresponding clause excludes exactly the forbidden color pattern. There are no auxiliary variables. The first family has $2\lfloor n/2\rfloor$ clauses. For a progression of length $k$, set $D=\lfloor(n-1)/(k-1)\rfloor$. At step $d$ there are $n-(k-1)d$ starts, giving $Dn-(k-1)D(D+1)/2$ clauses. For $k=3$ the values of $D$ are $405,410$, and for $k=29$ they are $28,29$.
+\end{proof}
+
+\begin{proposition}[Odd center, cf.~{\cite[Section~6.1.3]{AKS2014}}]\label{prop:center-red}
+The formula $\Phi_{811}\land X_{406}$ is unsatisfiable.
+\end{proposition}
+\begin{proof}
+If the center is red, then for $1\le d\le405$ the equally colored pair $406-d,406+d$ must be blue. In particular positions $1$ through $29$ are blue, which is forbidden.
+\end{proof}
+
+\subsection*{Exact input specification}
+The header lines are \texttt{p cnf 811 176175} and \texttt{p cnf 822 180990}, respectively. Write positive literals as decimal indices and negative literals with a leading minus sign. End each clause with the token \texttt{0}, separate tokens by a single ASCII space, and terminate each line, including the last, by LF. Use one line per clause with no trailing spaces, blank lines or comments. Order the reflection pairs by increasing $i$, writing $-i,j$ and then $i,-j$ as the two clauses. Within each progression family order by increasing $d$, then increasing $a$, with literals in increasing position order. There are no extra unit clauses. The byte lengths and SHA-256 digests are
+\begin{quote}\small
+$811$ \quad $4{,}068{,}854$ bytes\\
+{\footnotesize\nolinkurl{3556ac2f985e8f48c4e06d71ceedcb6299a07cd1828ec4e55fc47ca824ddef0a}}\\[3pt]
+$822$ \quad $4{,}182{,}047$ bytes\\
+{\footnotesize\nolinkurl{991a1969a0195b72191b1b79eec9062e7ad082dd959fc4745a7194ea81bd3136}}.
+\end{quote}
+
+\section{Verification of the two exclusions}\label{sec:verification}
+
+We report the length-$811$ computation from the earlier version alongside the new length-$822$ computation. For each, the task was to refute $\Phi_n$ over the entire Boolean assignment space. We used a cube-and-conquer partition~\cite{Heule2012,March}, \texttt{CaDiCaL} 2.1.3 for refutations~\cite{CaDiCaL2024,Pollitt2023} and \texttt{LRAT-Trim} for checking~\cite{LRAT2017,Pollitt2023,LRATTrim}.
+
+\subsection*{What a partition certifies}
+A cube is a conjunction of signed literals on distinct variables. A cube with $b$ literals represents $2^{n-b}$ assignments and has weight $2^{-b}$. A binary decision on a fresh variable partitions its parent into the two possible signs. The $1{,}024$ leaves of each complete depth-ten decision tree serve as roots for subsequent refinements. In both computations each refinement was generated as a full binary decision tree on variables fresh along each path. Its terminal cubes, recorded as children of the refined cube, inherit the parent's literals. A leaf formula consists of the original clauses followed by one unit clause for each literal of the leaf. Increase the clause count in the header by the number of added units.
+
+We checked the $1{,}024$ initial cubes as children of the empty cube of weight one, then checked each refinement. Each child retains all parent literals and adds literals on distinct, previously unused variables among $X_1,\ldots,X_n$. Any two siblings assign opposite values to some common variable. The children's weights must sum exactly to the parent's weight. Thus if child $i$ adds $b_i$ literals, we require $\sum_{i=1}^c2^{-b_i}=1$ for the $c$ children. Disjointness and containment make this equality sufficient for coverage. We required every record to occur exactly once in the traversal and every child to have a record. Thus the leaves partition all assignments, including those violating one or more clauses. Checking only the sum of the leaf weights would not suffice.
+
+If the $s$th refinement has $c_s$ children, replacing one cube by those children increases the leaf count by $c_s-1$. By construction, the decision tree for this event has $c_s$ leaves and hence $c_s-1$ internal decisions. This last assertion uses the binary construction, independently of the coverage check. The number of elementary binary splits below the initial roots is therefore $\sum_s(c_s-1)=L-1{,}024$, where $L$ is the terminal leaf count. The count of refinement events need not equal this sum.
+
+\begin{table}[htbp]
+\centering
+\caption{Recorded verification totals. A proof is counted once in the byte total even though it was checked twice.}\label{tab:counts}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & $811$ & $822$\\
+\midrule
+Initial cubes & 1,024 & 1,024\\
+Refinement events & 62,641 & 196,981\\
+Elementary splits below initial cubes & 939,549 & 984,899\\
+Terminal cases & 940,573 & 985,923\\
+Records including refinements & 1,003,214 & 1,182,904\\
+Total weight of terminal cases & 1 & 1\\
+Binary LRAT bytes & 12,458,929,401,463 & 27,791,946,253,774\\
+Retained proofs checked again & 2,736 & 496\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Checking a terminal case}
+For each terminal formula the solver reported unsatisfiability and produced a binary LRAT proof. Two separately compiled builds of the same \texttt{LRAT-Trim} checker (commit \texttt{4231949}) each had to report \texttt{s VERIFIED} and return code $20$ in forward RUP mode. In this mode an added clause is justified by a contradiction under unit propagation after negating its literals. Both checks used the formula for that precise cube. A timeout or an inconclusive result could never close a case. The two builds share an implementation, so an error in that implementation could affect both.
+
+\begin{corollary}[The palindromic pair for $(3,29)$]\label{cor:main-result}
+With the reported exhaustive refutations of $\Phi_{811}$ and $\Phi_{822}$, the palindromic van der Waerden pair is $(810,821)$, of span $11$.
+\end{corollary}
+\begin{proof}
+A satisfying assignment of either formula would belong to exactly one terminal cube of its partition. It would satisfy both the original formula and the corresponding units, contradicting the checked refutation of that case. Proposition~\ref{prop:cnf} excludes the two lengths, and Theorem~\ref{thm:main-reduction} gives the result.
+\end{proof}
+
+\subsection*{Evidence and reproducibility}
+The witnesses and the two base formulas can be checked or reconstructed from the paper alone. The assignment partitions, verification records and retained proof samples are private. During each run we recorded a digest for each verified terminal proof. We checked the retained files again after completion, comparing the formula and proof digests and repeating both checker runs. These samples are an additional check on the recorded procedure. They cannot replace the checks on every leaf during the original runs.
+
+The full proof streams were too large to retain. Independent verification of the two exclusions from the public materials requires new refutations of the two specified base formulas. Such a computation may use any correct partition or no partition. The two computational exclusions are the external premises used in Corollary~\ref{cor:main-result}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{AKS2014}
+T.~Ahmed, O.~Kullmann, and H.~Snevily,
+\emph{On the van der Waerden numbers $w(2;3,t)$},
+Discrete Applied Mathematics \textbf{174} (2014), 27--51,
+\href{https://doi.org/10.1016/j.dam.2014.05.007}{doi:10.1016/j.dam.2014.05.007};
+preprint \url{https://arxiv.org/abs/1102.5433v4}
+
+\bibitem{CaDiCaL2024}
+A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks, and F.~Pollitt,
+\emph{CaDiCaL 2.0},
+in \emph{Computer Aided Verification (CAV 2024)}, Lecture Notes in Computer Science \textbf{14681}, Springer, 2024, pp.~133--152,
+\href{https://doi.org/10.1007/978-3-031-65627-9_7}{doi:10.1007/978-3-031-65627-9\_7}.
+
+\bibitem{LRATTrim}
+A.~Biere and F.~Pollitt,
+\emph{LRAT-Trim} (LRAT proof trimmer and checker),
+public source repository, commit \texttt{4231949},
+\url{https://github.com/arminbiere/lrat-trim/tree/423194927df747528d5b7364806b5b77b2660c12}
+
+\bibitem{LRAT2017}
+L.~Cruz-Filipe, M.~J.~H.~Heule, W.~A.~Hunt~Jr., M.~Kaufmann, and P.~Schneider-Kamp,
+\emph{Efficient certified RAT verification},
+in \emph{Automated Deduction -- CADE 26}, Lecture Notes in Computer Science \textbf{10395}, Springer, 2017, pp.~220--236,
+\href{https://doi.org/10.1007/978-3-319-63046-5_14}{doi:10.1007/978-3-319-63046-5\_14}.
+
+\bibitem{Heule2012}
+M.~J.~H.~Heule, O.~Kullmann, S.~Wieringa, and A.~Biere,
+\emph{Cube and conquer: Guiding CDCL SAT solvers by lookaheads},
+in \emph{Hardware and Software: Verification and Testing (HVC 2011)}, Lecture Notes in Computer Science \textbf{7261}, Springer, 2012, pp.~50--65,
+\href{https://doi.org/10.1007/978-3-642-34188-5_8}{doi:10.1007/978-3-642-34188-5\_8}.
+
+\bibitem{March}
+M.~J.~H.~Heule,
+\emph{March} (Cube-and-Conquer partitioning software),
+public source repository, commit \texttt{705b60c},
+\url{https://github.com/marijnheule/CnC/tree/705b60c6491ef2b61988b3ce6ac674be1b90571d}
+
+\bibitem{Pollitt2023}
+F.~Pollitt, M.~Fleury, and A.~Biere,
+\emph{Faster LRAT checking than solving with CaDiCaL},
+in \emph{Theory and Applications of Satisfiability Testing (SAT 2023)}, LIPIcs \textbf{271}, Schloss Dagstuhl, 2023, pp.~21:1--21:12,
+\href{https://doi.org/10.4230/LIPIcs.SAT.2023.21}{doi:10.4230/LIPIcs.SAT.2023.21}.
+
+\end{thebibliography}
+
+\end{document}
